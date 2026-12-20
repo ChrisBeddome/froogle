@@ -17,9 +17,8 @@ sub print_help {
     say "   overview:  Displays a summary of income, transfers and spending for the specified date range (the default command)";
     say "   list:      Lists all spending transactions for the specified date range";
     say "   details:   Lists all spending transactions for the specified date range with additional details";
-    say "   zz:        Displays a summary of money owed on unsettled shared transactions, from all dates";
+    say "   zz:        Displays the balance owed on shared transactions, and the lines since it was last zero";
     say "   cats:      Displays spending per category for the specified date range, as a share of spending and of income";
-    say "   settle:    Marks all outstanding shared transactions as settled, after asking (saves a backup to <data file>.bak)";
     say "   help:      Displays this message";
     say "";
     say "Options: ";
@@ -35,7 +34,7 @@ sub print_help {
     say "";
     say "   One transaction per line, fields separated by ';'";
     say "";
-    say "   DATE ; TYPE ; AMOUNT ; CATEGORY ; DETAILS ; NECESSITY ; OWE ZZ ; SETTLED";
+    say "   DATE ; TYPE ; AMOUNT ; CATEGORY ; DETAILS ; NECESSITY ; OWE ZZ";
     say "";
     say "   DATE:       YYYY-MM-DD";
     say "   TYPE:       IN (income), OUT (expense) or TRF (transfer)";
@@ -45,9 +44,9 @@ sub print_help {
     say "   NECESSITY:  OUT only, 1, 2 or 3 (see --necessity)";
     say "   OWE ZZ:     OUT only, optional. Positive if $primary owes $secondary, negative if $secondary owes $primary.";
     say "               For a 50/50 split, HALF ($primary owes) or -HALF ($secondary owes): the whole AMOUNT is owed";
-    say "   SETTLED:    OUT only, 0 or 1, required when OWE ZZ is set";
     say "";
     say "   IN and TRF lines end after DETAILS";
+    say "   Record paying back shared expenses as TRF lines: SPD when $primary pays, SRC when $secondary pays";
     say "";
     say "Category codes: ";
     say "";

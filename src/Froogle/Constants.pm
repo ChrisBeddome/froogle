@@ -38,7 +38,7 @@ sub DATA_FILE_PATH {
 
 use constant COMMAND_DIRECTORY => Froogle::Utils::File::path_from_application_root('Commands');
 
-use constant FILE_KEY_MAPPING => qw(date type amount category desc necessity owe_zz settled);
+use constant FILE_KEY_MAPPING => qw(date type amount category desc necessity owe_zz);
 
 use constant DEFAULT_COMMAND => 'overview';
 
@@ -62,6 +62,8 @@ use constant CATEGORY_PURCHASE_ASSET => 'PAS';
 use constant CATEGORY_SELL_ASSET => 'SAS';
 use constant CATEGORY_CASH_WITHDRAWAL => 'CWD';
 use constant CATEGORY_CASH_DEPOSIT => 'CDP';
+use constant CATEGORY_SETTLEMENT_PAID => 'SPD';
+use constant CATEGORY_SETTLEMENT_RECEIVED => 'SRC';
 
 # Formatting Constants
 use constant CURRENCY_FORMAT_WIDTH => 10;
@@ -78,7 +80,6 @@ use constant FIELD_INDEX_CATEGORY => 3;
 use constant FIELD_INDEX_DESC => 4;
 use constant FIELD_INDEX_NECESSITY => 5;
 use constant FIELD_INDEX_OWE_ZZ => 6;
-use constant FIELD_INDEX_SETTLED => 7;
 
 # User Names (configurable via environment)
 use constant USER_NAME_PRIMARY => ($ENV{FROOGLE_USER_PRIMARY} // 'Chris');
@@ -113,6 +114,8 @@ use constant TRF_CATEGORY_CODES => {
     'SAS' => 'Sell Asset',
     'CWD' => 'Cash Withdrawal',
     'CDP' => 'Cash Deposit',
+    'SPD' => 'Settlement Paid',
+    'SRC' => 'Settlement Received',
 };
 
 use constant COMBINED_CATEGORY_CODES => {
@@ -149,6 +152,8 @@ our @EXPORT_OK = qw(
     CATEGORY_SELL_ASSET
     CATEGORY_CASH_WITHDRAWAL
     CATEGORY_CASH_DEPOSIT
+    CATEGORY_SETTLEMENT_PAID
+    CATEGORY_SETTLEMENT_RECEIVED
     CURRENCY_FORMAT_WIDTH
     CATEGORY_TEXT_WIDTH
     DESCRIPTION_TEXT_WIDTH
@@ -161,7 +166,6 @@ our @EXPORT_OK = qw(
     FIELD_INDEX_DESC
     FIELD_INDEX_NECESSITY
     FIELD_INDEX_OWE_ZZ
-    FIELD_INDEX_SETTLED
     USER_NAME_PRIMARY
     USER_NAME_SECONDARY
 );
