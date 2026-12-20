@@ -14,7 +14,7 @@ sub print_help {
     say "";
     say "Commands: ";
     say "";
-    say "   overview:  Displays a summary of income, transfers and spending for the specified date range (the default command)";
+    say "   overview:  Displays income, spending, savings and transfers for the specified date range (the default command)";
     say "   list:      Lists all spending transactions for the specified date range";
     say "   details:   Lists all spending transactions for the specified date range with additional details";
     say "   zz:        Displays the balance owed on shared transactions, and the lines since it was last zero";
