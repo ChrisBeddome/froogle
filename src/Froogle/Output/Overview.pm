@@ -20,6 +20,8 @@ sub print_report {
     say "";
     say "Purchase Assets:                " . Froogle::Output::Format::format_currency($report{purchase_assets}, $width);
     say "Sell Assets:                    " . Froogle::Output::Format::format_currency($report{sell_assets}, $width);
+    say "Cash Withdrawals:               " . Froogle::Output::Format::format_currency($report{cash_withdrawals}, $width);
+    say "Cash Deposits:                  " . Froogle::Output::Format::format_currency($report{cash_deposits}, $width);
     say "Net Transfers:                  " . Froogle::Output::Format::format_currency($report{net_transfers}, $width);
     say "";
     say "Necessary spending:             " . Froogle::Output::Format::format_currency($report{necessary_spending}, $width);

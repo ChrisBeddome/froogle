@@ -38,6 +38,7 @@ One transaction per line, fields separated by `;` (spaces around the separators 
 - `2024-09-02 ; OUT ; 40.00 ; DNG ; Dinner ; 2 ; HALF ; 0`
 - `2024-09-01 ; IN ; 5000 ; SAL ; UWO income`
 - `2024-09-03 ; TRF ; 1200 ; PAS ; Mortgage principal`
+- `2024-09-04 ; TRF ; 2000 ; CWD ; Cash savings`
 
 ## Categories
 
@@ -70,6 +71,8 @@ Transfers (`TRF`):
 
 - **PAS** - Purchase Asset (e.g., principal portion of mortgage)
 - **SAS** - Sell Asset
+- **CWD** - Cash Withdrawal (bank to physical cash; log anything bought with the cash as a normal `OUT` line)
+- **CDP** - Cash Deposit (physical cash back into the bank)
 
 ## Compile to binary
 
