@@ -73,11 +73,13 @@ Income (`IN`):
 Transfers (`TRF`):
 
 - **PAS** - Purchase Asset (e.g., principal portion of mortgage)
-- **SAS** - Sell Asset
+- **SAS** - Sell Asset (only when the money lands in your bank account, for the amount that lands; selling and leaving the cash in a brokerage account isn't logged)
 - **CWD** - Cash Withdrawal (bank to physical cash; log anything bought with the cash as a normal `OUT` line)
 - **CDP** - Cash Deposit (physical cash back into the bank)
 
 Transfers are not counted as income or spending. `overview` shows a total for each code, and Net Transfers is PAS - SAS + CWD - CDP: the money that left the bank.
+
+Investment gains are not counted as income: a sale is logged in full as **SAS**, without splitting out the gain, and gains or dividends left in a brokerage account aren't logged at all. So `overview`'s Net is income minus spending, not a measure of investment performance.
 
 ## Compile to binary
 
