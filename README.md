@@ -67,6 +67,7 @@ Expenses (`OUT`):
 - **CLT** - Clothing
 - **HLT** - Health (includes medicine, self care)
 - **GFT** - Gifts
+- **CHR** - Charity (donations, fundraisers, sponsoring someone's run)
 - **SLF** - Self Improvement (education, gym)
 - **TOY** - Toys/Hobbies (headphones, frisbee etc; studio gear is **STU**)
 - **STU** - Studio (music and studio gear)
