@@ -67,7 +67,6 @@ Income (`IN`):
 
 - **SAL** - Salary
 - **BON** - Bonus
-- **SAV** - Savings
 - **GFT** - Gifts
 - **OTH** - Other
 

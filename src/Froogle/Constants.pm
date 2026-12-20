@@ -104,7 +104,6 @@ use constant OUT_CATEGORY_CODES => {
 use constant IN_CATEGORY_CODES => {
     'SAL' => 'Salary',
     'BON' => 'Bonus',
-    'SAV' => 'Savings',
     'GFT' => 'Gifts',
     'OTH' => 'Other',
 };
