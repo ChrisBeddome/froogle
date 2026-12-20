@@ -25,7 +25,7 @@ One transaction per line, fields separated by `;` (spaces around the separators 
 
 - **DATE** (r): `YYYY-MM-DD`
 - **TYPE** (r): `IN` (income), `OUT` (expense) or `TRF` (transfer)
-- **AMOUNT** (r): a number, 0 or more, e.g. `54.66`
+- **AMOUNT** (r): a number, 0 or more, e.g. `54.66`. The one exception is `IN` **TAX** lines, which are negative for a balance owed
 - **CATEGORY** (r): a category code for the line's type, see below
 - **DETAILS** (o): free text; if empty, `list` and `zz` show the category name instead and `details` omits the description
 - **NECESSITY** (r for `OUT`): `1/2/3`, shown in reports as frivolous, unnecessary and necessary
@@ -40,6 +40,8 @@ One transaction per line, fields separated by `;` (spaces around the separators 
 - `2024-09-01 ; OUT ; 102.55 ; PET ; Dog food for coli ; 3 ; 102.55`
 - `2024-09-02 ; OUT ; 40.00 ; DNG ; Dinner ; 2 ; HALF`
 - `2024-09-01 ; IN ; 5000 ; SAL ; UWO income`
+- `2024-09-05 ; IN ; 300 ; STU ; Sold old synth`
+- `2025-04-30 ; IN ; -350.00 ; TAX ; 2024 tax return, balance owed`
 - `2024-09-03 ; TRF ; 1200 ; PAS ; Mortgage principal`
 - `2024-09-04 ; TRF ; 2000 ; CWD ; Emergency cash fund`
 - `2024-09-20 ; TRF ; 142.55 ; SPD ; Paid ZZ back`
@@ -56,25 +58,40 @@ Expenses (`OUT`):
 
 - **GRC** - Groceries
 - **DNG** - Dining
+- **DRG** - Drugs/Alcohol (beer, liquor, coffee, cigarettes)
 - **REC** - Recreation/Entertainment/Leisure
 - **HOS** - Housing (rent, utilities, insurance, interest portion of mortgage, property tax)
 - **SRV** - Services (phone, internet, etc.)
 - **HOM** - Home (home improvement, household supplies, decor)
-- **TRP** - Transportation (gas, repair, insurance)
+- **TRP** - Transportation (everyday getting around: gas, repair, insurance, parking, local transit)
 - **PET** - Pets
 - **CLT** - Clothing
-- **HLT** - Health (includes medicine, self care)
+- **HLT** - Health (medicine, vitamins, doctor, dental care including toothpaste and floss)
+- **SCR** - Self Care (haircuts, hair products, soap, body wash, deodorant, grooming)
 - **GFT** - Gifts
+- **CHR** - Charity (donations, fundraisers, sponsoring someone's run)
+- **FAM** - Family (spent on family other than gifts, e.g. travel to see family, funeral costs)
+- **IDT** - Idiot Tax (money lost to your own mistakes, e.g. replacing something you broke, tickets, late fees)
 - **SLF** - Self Improvement (education, gym)
-- **TOY** - Toys/Hobbies (music gear, headphones, frisbee etc)
+- **TOY** - Toys/Hobbies (headphones, frisbee etc; studio gear is **STU**)
+- **STU** - Studio (music and studio gear)
 - **OTH** - Other
+
+Travel for a vacation (flights, hotels, getting around while away) is **REC**, and travel to see family is **FAM**.
 
 Income (`IN`):
 
 - **SAL** - Salary
 - **BON** - Bonus
+- **STU** - Studio (selling music and studio gear)
+- **SEL** - Sold Items (selling anything else)
+- **TAX** - Tax Adjustment (refund when filing, or a negative amount for a balance owed)
 - **GFT** - Gifts
 - **OTH** - Other
+
+Selling something you bought is income, not **SAS**: buying it was counted as spending, so the sale gets it back. **SAS** is only for assets bought with **PAS**. Studio gear has its own code on both sides, so buying and selling it can be followed on its own (e.g. if it ever becomes a business).
+
+**SAL** is take-home pay, after tax is withheld, so filing a tax return adjusts it: a refund is a positive **TAX** line and a balance owed a negative one, dated when the money moves.
 
 Transfers (`TRF`):
 
@@ -93,6 +110,7 @@ Investment gains are not counted as income: a sale is logged in full as **SAS**,
 
 `overview` shows, for the date range:
 
+- **Income**, broken down by category, for categories with income in the range.
 - **Saved**: income minus spending. Transfers don't change it: moving money into an asset or the cash fund doesn't make you richer or poorer.
 - **Net Transfers**: where the savings went, from the bank's side (negative when more went out than came back).
 - **Unallocated**: Saved plus Net Transfers, the savings that haven't been put anywhere yet (into assets or the emergency cash fund). Aim to keep it near zero: positive means savings are piling up unassigned, negative means more was moved out than was saved.
