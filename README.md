@@ -85,7 +85,7 @@ Transfers (`TRF`):
 - **SPD** - Settlement Paid (Chris pays ZZ back for shared expenses)
 - **SRC** - Settlement Received (ZZ pays Chris back for shared expenses)
 
-Transfers are not counted as income or spending. `overview` shows a total for PAS, SAS, CWD and CDP, and Net Transfers is SAS + CDP - PAS - CWD: what came back to the bank minus what went out of it, so it's negative when more went out. SPD and SRC only change the `zz` balance, because the shared expenses they pay for were already counted as spending.
+Transfers are not counted as income or spending. `overview` shows a total for PAS, SAS, CWD and CDP, and Net Transfers is SAS + CDP - PAS - CWD: what came back to the bank minus what went out of it, so it's negative when more went out. SPD and SRC aren't counted in `overview`: your share of a shared expense is counted as spending when you log the expense, and `zz` keeps track of who has paid back what.
 
 Investment gains are not counted as income: a sale is logged in full as **SAS**, without splitting out the gain, and gains or dividends left in a brokerage account aren't logged at all. So `overview`'s Saved is income minus spending, not a measure of investment performance.
 
@@ -97,7 +97,10 @@ Investment gains are not counted as income: a sale is logged in full as **SAS**,
 - **Net Transfers**: where the savings went, from the bank's side (negative when more went out than came back).
 - **Unallocated**: Saved plus Net Transfers, the savings still sitting in the bank rather than moved into assets or the emergency cash fund. Aim to keep it near zero: positive means money is piling up unassigned, negative means more was moved out than was saved.
 
-Unallocated isn't exactly the change in your bank balance: spending counts your share of a shared expense, while the bank sees what you paid. That evens out once you're settled up.
+Unallocated isn't exactly the change in your bank balance, for two reasons:
+
+- Shared expenses: spending counts your share, while the bank sees what you actually paid, and settlement payments (SPD, SRC) aren't counted. Over a date range the two differ by how much the `zz` balance changed in that range, so they match only when you were settled up at both the start and the end of it.
+- Everyday cash: withdrawals for everyday spending aren't logged, so cash you've taken out but not yet spent has left the bank but still counts as unallocated.
 
 ## Compile to binary
 
