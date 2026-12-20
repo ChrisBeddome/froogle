@@ -37,6 +37,7 @@ sub run {
         Froogle::Constants::NECESSITY_NECESSARY() => 0
     );
     my $income = 0;
+    my %income_per_category;
     my $pas_transfers = 0;
     my $sas_transfers = 0;
     my $cash_withdrawals = 0;
@@ -51,6 +52,7 @@ sub run {
     foreach my $transaction (@transactions) {
         if ($transaction->{type} eq Froogle::Constants::TRANSACTION_TYPE_INCOME()) {
             $income += $transaction->{amount};
+            $income_per_category{$transaction->{category}} += $transaction->{amount};
         } elsif ($transaction->{type} eq Froogle::Constants::TRANSACTION_TYPE_TRANSFER()) {
             if ($transaction->{category} eq Froogle::Constants::CATEGORY_PURCHASE_ASSET()) {
                 $pas_transfers += $transaction->{amount};
@@ -75,6 +77,14 @@ sub run {
         $total_spending += $spending{$necessity};
     }
 
+    # Only categories with income in the range, largest first; equal amounts are
+    # ordered by name, so the output doesn't vary between runs
+    my $income_names = Froogle::Constants::IN_CATEGORY_CODES();
+    my @income_by_category = map { +{ name => $income_names->{$_}, amount => $income_per_category{$_} } }
+        sort {
+            $income_per_category{$b} <=> $income_per_category{$a} || $income_names->{$a} cmp $income_names->{$b}
+        } keys %income_per_category;
+
     my $saved = $income - $total_spending;
     # From the bank's side: what came back minus what went out (into assets or the
     # emergency cash fund), so negative when more went out
@@ -84,6 +94,7 @@ sub run {
         from => $options->{from},
         to => $options->{to},
         income => $income,
+        income_by_category => \@income_by_category,
         purchase_assets => $pas_transfers,
         sell_assets => $sas_transfers,
         cash_withdrawals => $cash_withdrawals,

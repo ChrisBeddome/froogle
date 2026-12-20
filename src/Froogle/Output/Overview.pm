@@ -16,6 +16,9 @@ sub print_report {
     say "";
     say Froogle::Output::Format::formatted_date_range($report{from}, $report{to});
     say "";
+    foreach my $row (@{$report{income_by_category}}) {
+        say sprintf("%-32s", "$row->{name}:") . Froogle::Output::Format::format_currency($row->{amount}, $width);
+    }
     say "Total Income:                   " . Froogle::Output::Format::format_currency($report{income}, $width);
     say "";
     say "Necessary spending:             " . Froogle::Output::Format::format_currency($report{necessary_spending}, $width);

@@ -65,6 +65,9 @@ use constant CATEGORY_CASH_DEPOSIT => 'CDP';
 use constant CATEGORY_SETTLEMENT_PAID => 'SPD';
 use constant CATEGORY_SETTLEMENT_RECEIVED => 'SRC';
 
+# Category Codes for Income
+use constant CATEGORY_TAX_ADJUSTMENT => 'TAX';
+
 # Formatting Constants
 use constant CURRENCY_FORMAT_WIDTH => 10;
 use constant CATEGORY_TEXT_WIDTH => 36;
@@ -99,12 +102,16 @@ use constant OUT_CATEGORY_CODES => {
     'GFT' => 'Gifts',
     'SLF' => 'Self Improvement',
     'TOY' => 'Toys/Hobbies',
+    'STU' => 'Studio',
     'OTH' => 'Other',
 };
 
 use constant IN_CATEGORY_CODES => {
     'SAL' => 'Salary',
     'BON' => 'Bonus',
+    'STU' => 'Studio',
+    'SEL' => 'Sold Items',
+    'TAX' => 'Tax Adjustment',
     'GFT' => 'Gifts',
     'OTH' => 'Other',
 };
@@ -154,6 +161,7 @@ our @EXPORT_OK = qw(
     CATEGORY_CASH_DEPOSIT
     CATEGORY_SETTLEMENT_PAID
     CATEGORY_SETTLEMENT_RECEIVED
+    CATEGORY_TAX_ADJUSTMENT
     CURRENCY_FORMAT_WIDTH
     CATEGORY_TEXT_WIDTH
     DESCRIPTION_TEXT_WIDTH

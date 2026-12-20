@@ -38,7 +38,7 @@ sub print_help {
     say "";
     say "   DATE:       YYYY-MM-DD";
     say "   TYPE:       IN (income), OUT (expense) or TRF (transfer)";
-    say "   AMOUNT:     a number, 0 or more, e.g. 54.66";
+    say "   AMOUNT:     a number, 0 or more, e.g. 54.66. IN TAX lines can be negative (a balance owed)";
     say "   CATEGORY:   a category code for the line's type, see below";
     say "   DETAILS:    optional free text";
     say "   NECESSITY:  OUT only, 1, 2 or 3 (see --necessity)";

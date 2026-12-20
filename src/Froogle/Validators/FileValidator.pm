@@ -18,8 +18,12 @@ sub validate_fields {
 
     return "Invalid date format" unless Froogle::Utils::Date::validate_date($fields[$date_idx]);
 
-    unless ($fields[$amount_idx] =~ /^\d+(\.\d+)?$/ && $fields[$amount_idx] >= 0) {
-        return "Third field should be a positive number";
+    # Only a tax adjustment can be negative: a balance owed at filing takes away from income
+    my $category = $fields[Froogle::Constants::FIELD_INDEX_CATEGORY()] // '';
+    my $can_be_negative = $fields[$type_idx] eq Froogle::Constants::TRANSACTION_TYPE_INCOME()
+        && $category eq Froogle::Constants::CATEGORY_TAX_ADJUSTMENT();
+    unless ($fields[$amount_idx] =~ ($can_be_negative ? qr/^-?\d+(\.\d+)?$/ : qr/^\d+(\.\d+)?$/)) {
+        return $can_be_negative ? "Third field should be a number" : "Third field should be a positive number";
     }
 
     if ($fields[$type_idx] eq Froogle::Constants::TRANSACTION_TYPE_INCOME()) {
