@@ -95,12 +95,9 @@ Investment gains are not counted as income: a sale is logged in full as **SAS**,
 
 - **Saved**: income minus spending. Transfers don't change it: moving money into an asset or the cash fund doesn't make you richer or poorer.
 - **Net Transfers**: where the savings went, from the bank's side (negative when more went out than came back).
-- **Unallocated**: Saved plus Net Transfers, the savings still sitting in the bank rather than moved into assets or the emergency cash fund. Aim to keep it near zero: positive means money is piling up unassigned, negative means more was moved out than was saved.
+- **Unallocated**: Saved plus Net Transfers, the savings that haven't been put anywhere yet (into assets or the emergency cash fund). Aim to keep it near zero: positive means savings are piling up unassigned, negative means more was moved out than was saved.
 
-Unallocated isn't exactly the change in your bank balance, for two reasons:
-
-- Shared expenses: spending counts your share, while the bank sees what you actually paid, and settlement payments (SPD, SRC) aren't counted. Over a date range the two differ by how much the `zz` balance changed in that range, so they match only when you were settled up at both the start and the end of it.
-- Everyday cash: withdrawals for everyday spending aren't logged, so cash you've taken out but not yet spent has left the bank but still counts as unallocated.
+Unallocated describes the logical state of your money, not your bank balance. Shared expenses count only your share as spending and settlement payments (SPD, SRC) aren't counted, so money you and ZZ still owe each other doesn't affect it: if everything is in order but ZZ hasn't paid you back yet, Unallocated can still be zero.
 
 ## Compile to binary
 
