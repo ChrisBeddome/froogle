@@ -69,6 +69,7 @@ Expenses (`OUT`):
 - **HLT** - Health (includes medicine, self care)
 - **GFT** - Gifts
 - **CHR** - Charity (donations, fundraisers, sponsoring someone's run)
+- **FAM** - Family (spent on family other than gifts, e.g. travel to see family, funeral costs)
 - **SLF** - Self Improvement (education, gym)
 - **TOY** - Toys/Hobbies (headphones, frisbee etc; studio gear is **STU**)
 - **STU** - Studio (music and studio gear)

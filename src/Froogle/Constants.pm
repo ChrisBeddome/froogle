@@ -102,6 +102,7 @@ use constant OUT_CATEGORY_CODES => {
     'HLT' => 'Health',
     'GFT' => 'Gifts',
     'CHR' => 'Charity',
+    'FAM' => 'Family',
     'SLF' => 'Self Improvement',
     'TOY' => 'Toys/Hobbies',
     'STU' => 'Studio',
