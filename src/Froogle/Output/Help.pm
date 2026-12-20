@@ -17,18 +17,18 @@ sub print_help {
     say "   overview:  Displays income, spending, savings and transfers for the specified date range (the default command)";
     say "   list:      Lists all spending transactions for the specified date range";
     say "   details:   Lists all spending transactions for the specified date range with additional details";
-    say "   zz:        Displays the balance owed on shared transactions, and the lines since it was last zero";
+    say "   zz:        Displays the balance owed on shared transactions, with the lines since it was last zero (or from --from) and the balance after each";
     say "   cats:      Displays spending per category for the specified date range, as a share of spending and of income";
     say "   help:      Displays this message";
     say "";
     say "Options: ";
     say "";
-    say "   -f, --from:      First day of the date range, YYYY-MM-DD (default: start of the current month)";
+    say "   -f, --from:      First day of the date range, YYYY-MM-DD (default: start of the current month; for zz, since the balance was last zero)";
     say "   -t, --to:        Last day of the date range, YYYY-MM-DD (default: today)";
     say "   -n, --necessity: Filter transactions by necessity (1 = frivolous, 2 = unnecessary, 3 = necessary)";
     say "   -c, --category:  Filter transactions by expense category code";
     say "";
-    say "   --from and --to work with overview, list, details and cats. --necessity and --category work with list and details";
+    say "   --from and --to work with overview, list, details and cats, and --from with zz. --necessity and --category work with list and details";
     say "";
     say "Data file format: ";
     say "";
@@ -75,6 +75,9 @@ sub print_help {
     say "";
     say "   list all details of spending for the current month that is 'necessary': ";
     say "       => froogle details -n 3";
+    say "";
+    say "   show shared expenses and payments since 1 October 2026, starting from what was owed then: ";
+    say "       => froogle zz -f 2026-10-01";
     say "";
 }
 

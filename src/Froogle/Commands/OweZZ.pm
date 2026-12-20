@@ -15,7 +15,7 @@ sub name {
 }
 
 sub applicable_options {
-    return qw();
+    return qw(from);
 }
 
 sub applicable_transaction_types {
@@ -27,9 +27,11 @@ sub defaults {
 }
 
 # The balance is the running total of every shared expense and settlement payment.
-# Only the entries since the balance was last zero are shown: the ones that make up
-# what is owed now
+# By default only the entries since the balance was last zero are shown: the ones
+# that make up what is owed now. With --from, the entries from that date are shown
+# instead, starting from whatever the balance was just before it
 sub run {
+    my ($class, $options) = @_;
     my @entries = ();
     my @transactions = Froogle::Utils::Data::get_transactions(types => [applicable_transaction_types()]);
     foreach my $position (0 .. $#transactions) {
@@ -43,21 +45,46 @@ sub run {
         Froogle::Utils::Date::compare_dates($a->{transaction}{date}, $b->{transaction}{date}) || $a->{position} <=> $b->{position}
     } @entries;
 
+    # The balance after each entry, in cents
     my $balance = 0;
     my $first_shown = 0;
     foreach my $index (0 .. $#entries) {
         $balance += $entries[$index]{change};
+        $entries[$index]{balance} = $balance;
         $first_shown = $index + 1 if $balance == 0;
     }
 
-    my @lines = map {
-        { transaction => $_->{transaction}, amount => $_->{change} / 100 }
-    } @entries[$first_shown .. $#entries];
+    if (defined $options->{from}) {
+        $first_shown = first_entry_on_or_after($options->{from}, @entries);
+    }
+
+    my $initial_balance = $first_shown > 0 ? $entries[$first_shown - 1]{balance} : 0;
+
+    my @lines = ();
+    foreach my $entry (@entries[$first_shown .. $#entries]) {
+        push(@lines, {
+            transaction => $entry->{transaction},
+            amount => $entry->{change} / 100,
+            balance => $entry->{balance} / 100,
+        });
+    }
 
     Froogle::Output::OweZZ::print_report(
+        from => $options->{from},
+        initial_balance => $initial_balance / 100,
         lines => \@lines,
         balance => $balance / 100,
     );
+}
+
+# The index of the first entry dated on or after the given date, or the number of
+# entries if there are none
+sub first_entry_on_or_after {
+    my ($date, @entries) = @_;
+    foreach my $index (0 .. $#entries) {
+        return $index if Froogle::Utils::Date::compare_dates($entries[$index]{transaction}{date}, $date) >= 0;
+    }
+    return scalar(@entries);
 }
 
 our @EXPORT_OK = qw(name run);
