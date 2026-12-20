@@ -3,9 +3,6 @@ package Froogle::Utils::Data;
 use strict;
 use warnings;
 
-use Cwd ();
-use File::Temp ();
-use IO::Handle ();
 use Exporter 'import';
 
 use Froogle::Constants ();
@@ -63,12 +60,6 @@ sub parse_file {
     return (\@records, \@errors);
 }
 
-sub decode_transaction {
-    my $line = shift;
-    chomp $line;
-    return %{ decode_fields(split_line($line)) };
-}
-
 sub decode_fields {
     my @values = @_;
     my @keys = Froogle::Constants::FILE_KEY_MAPPING();
@@ -119,29 +110,35 @@ sub filter_transactions {
     return @filtered_transactions;
 }
 
-sub is_unsettled {
+# How much a transaction changes the shared balance, in cents: positive when it adds
+# to what the primary user owes the secondary, negative when it takes away. Undef for
+# transactions that don't touch the balance. Whole cents keep the running total exact,
+# so a balance that has been paid off comes out as exactly zero
+sub shared_balance_change_in_cents {
     my $transaction = shift;
-    if (defined $transaction->{owe_zz} && !$transaction->{settled}) {
-        return 1;
+    my $type = $transaction->{type};
+    my $category = $transaction->{category};
+
+    if ($type eq Froogle::Constants::TRANSACTION_TYPE_EXPENSE()) {
+        my $owe_zz = $transaction->{owe_zz};
+        return undef unless defined $owe_zz;
+        return to_cents($transaction->{amount}) if $owe_zz eq Froogle::Constants::SPECIAL_VALUE_HALF();
+        return -to_cents($transaction->{amount}) if $owe_zz eq Froogle::Constants::SPECIAL_VALUE_NEGATIVE_HALF();
+        return to_cents($owe_zz);
     }
-    return 0;
+
+    if ($type eq Froogle::Constants::TRANSACTION_TYPE_TRANSFER()) {
+        return -to_cents($transaction->{amount}) if $category eq Froogle::Constants::CATEGORY_SETTLEMENT_PAID();
+        return to_cents($transaction->{amount}) if $category eq Froogle::Constants::CATEGORY_SETTLEMENT_RECEIVED();
+    }
+
+    return undef;
 }
 
-sub amount_owed_for_transaction {
-    my $transaction = shift;
-    if (is_unsettled($transaction)) {
-        my $owe_zz = 0;
-        my $amount_owed = $transaction->{owe_zz};
-        if ($amount_owed eq Froogle::Constants::SPECIAL_VALUE_HALF()) {
-            $owe_zz += $transaction->{amount};
-        } elsif ($amount_owed eq Froogle::Constants::SPECIAL_VALUE_NEGATIVE_HALF()) {
-            $owe_zz -= $transaction->{amount};
-        } else {
-            $owe_zz += $amount_owed;
-        }
-        return $owe_zz;
-    }
-    return 0;
+# Rounds a dollar amount to the nearest cent, as a whole number of cents
+sub to_cents {
+    my $dollars = shift;
+    return 0 + sprintf("%.0f", $dollars * 100);
 }
 
 sub total_income_for_transactions {
@@ -155,78 +152,12 @@ sub total_income_for_transactions {
     return $total;
 }
 
-# Marks an unsettled transaction line as settled. Only the SETTLED field is
-# changed, so the rest of the line keeps its exact formatting
-sub settle_line {
-    my $line = shift;
-    return $line if line_empty($line);
-
-    my %transaction = decode_transaction($line);
-    return $line unless is_unsettled(\%transaction);
-
-    my $fields_before_settled = Froogle::Constants::FIELD_INDEX_SETTLED();
-    $line =~ s/^((?:[^;]*;){$fields_before_settled}\s*)0/${1}1/;
-    return $line;
-}
-
-sub read_data_file {
-    my $file = data_file_real_path();
-    open my $fh, '<', $file or die "Could not open $file: $!";
-    my @lines = <$fh>;
-    close $fh;
-    return @lines;
-}
-
-# Writes the lines to the data file's backup (the data file path plus .bak)
-sub backup_data_file {
-    my @lines = @_;
-    my $file = data_file_real_path();
-    write_lines_atomically($file . '.bak', data_file_mode($file), @lines);
-}
-
-sub write_data_file {
-    my @lines = @_;
-    my $file = data_file_real_path();
-    write_lines_atomically($file, data_file_mode($file), @lines);
-}
-
-my $resolved_data_file_path;
-
-# Resolves symlinks so writes update the file a link points to rather than replacing the
-# link. Resolved once, so reading, backing up and writing all use the same file even if
-# writing the backup changes where a chain of links leads
-sub data_file_real_path {
-    if (!defined $resolved_data_file_path) {
-        $resolved_data_file_path = Cwd::abs_path(Froogle::Constants::DATA_FILE_PATH());
-    }
-    return $resolved_data_file_path;
-}
-
-# Permission bits of the data file, kept for the backup and the rewritten file
-sub data_file_mode {
-    my $file = shift;
-    my @file_info = stat($file) or die "Could not read $file: $!";
-    return $file_info[2] & 07777;
-}
-
-# Writes to a temporary file beside $file and renames it into place, so $file is
-# never left partially written. The rename replaces whatever is at $file (even a
-# symlink or a read-only file) rather than writing through it
-sub write_lines_atomically {
-    my ($file, $mode, @lines) = @_;
-    my $temp = File::Temp->new(TEMPLATE => "$file.XXXXXX");  # removed on failure
-    print $temp @lines or die "Could not write $temp: $!";
-    $temp->flush and $temp->sync or die "Could not write $temp: $!";
-    chmod($mode, $temp->filename) or die "Could not set permissions on $temp: $!";
-    rename $temp->filename, $file or die "Could not replace $file: $!";
-}
-
 sub line_empty {
     my $line = shift;
     return Froogle::Utils::Formatting::trim($line) eq '';
 }
 
 
-our @EXPORT_OK = qw(split_line get_transactions is_unsettled amount_owed_for_transaction total_income_for_transactions settle_line read_data_file backup_data_file write_data_file);
+our @EXPORT_OK = qw(split_line get_transactions shared_balance_change_in_cents to_cents total_income_for_transactions);
 
 1;

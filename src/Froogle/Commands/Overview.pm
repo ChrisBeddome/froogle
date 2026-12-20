@@ -61,6 +61,8 @@ sub run {
             } elsif ($transaction->{category} eq Froogle::Constants::CATEGORY_CASH_DEPOSIT()) {
                 $cash_deposits += $transaction->{amount};
             }
+            # Settlement payments (SPD, SRC) only change the zz balance: the shared
+            # expenses they pay for were already counted as spending
         } else {
             $spending{$transaction->{necessity}} += $transaction->{amount};
         }

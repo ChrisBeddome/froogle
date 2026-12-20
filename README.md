@@ -17,9 +17,9 @@ run `froogle help` to view commands, options and category codes. `froogle` with 
 
 One transaction per line, fields separated by `;` (spaces around the separators are optional, blank lines are ignored):
 
-**DATE** ; **TYPE** ; **AMOUNT** ; **CATEGORY** ; **DETAILS** ; **NECESSITY** ; **OWE ZZ** ; **SETTLED**
+**DATE** ; **TYPE** ; **AMOUNT** ; **CATEGORY** ; **DETAILS** ; **NECESSITY** ; **OWE ZZ**
 
-`IN` and `TRF` lines only have the first five fields. **NECESSITY**, **OWE ZZ** and **SETTLED** are for `OUT` lines.
+`IN` and `TRF` lines only have the first five fields. **NECESSITY** and **OWE ZZ** are for `OUT` lines.
 
 ## Fields
 
@@ -32,17 +32,23 @@ One transaction per line, fields separated by `;` (spaces around the separators 
   - `1` = unnecessary and does not align with goals (e.g., McDonald's)
   - `2` = unnecessary but aligns with goals or can be otherwise justified (e.g., home improvement, self-improvement, gifts, hobbies)
   - `3` = necessary (e.g., rent, gas, groceries)
-- **OWE ZZ** (o): positive for Chris owes ZZ, negative for ZZ owes Chris -- keywords HALF or -HALF can be used to indicate 50% split -- note that 50% split means 100% of the value in AMOUNT is owed, as AMOUNT only considers what was paid myself
-- **SETTLED**: `0/1`, required when **OWE ZZ** is set, empty otherwise
+- **OWE ZZ** (o): for shared expenses, how much the line adds to what is owed: positive for Chris owes ZZ, negative for ZZ owes Chris. For a 50% split, AMOUNT is your half and HALF or -HALF means the whole AMOUNT is owed: HALF when ZZ paid, -HALF when Chris paid. See [Shared expenses](#shared-expenses)
 
 ## Examples
 
 - `2024-09-01 ; OUT ; 54.66 ; GRC ; ; 3`
-- `2024-09-01 ; OUT ; 102.55 ; PET ; Dog food for coli ; 3 ; 102.55 ; 0`
-- `2024-09-02 ; OUT ; 40.00 ; DNG ; Dinner ; 2 ; HALF ; 0`
+- `2024-09-01 ; OUT ; 102.55 ; PET ; Dog food for coli ; 3 ; 102.55`
+- `2024-09-02 ; OUT ; 40.00 ; DNG ; Dinner ; 2 ; HALF`
 - `2024-09-01 ; IN ; 5000 ; SAL ; UWO income`
 - `2024-09-03 ; TRF ; 1200 ; PAS ; Mortgage principal`
 - `2024-09-04 ; TRF ; 2000 ; CWD ; Cash savings`
+- `2024-09-20 ; TRF ; 142.55 ; SPD ; Paid ZZ back`
+
+## Shared expenses
+
+What Chris and ZZ owe each other is a running balance, like a credit card statement. Every **OWE ZZ** amount adds to it, and paying back is its own `TRF` line: **SPD** when Chris pays ZZ, **SRC** when ZZ pays Chris. A payment doesn't have to cover the whole balance.
+
+`zz` shows the balance and the lines since it was last zero. Because the balance is worked out from every line, editing or deleting an old shared expense changes it, even if it was paid back long ago. For a refund that's what you want: if ZZ is refunded for a dinner Chris already paid ZZ back for, deleting the line leaves ZZ owing Chris.
 
 ## Categories
 
@@ -67,18 +73,21 @@ Income (`IN`):
 
 - **SAL** - Salary
 - **BON** - Bonus
-- **SAV** - Savings
 - **GFT** - Gifts
 - **OTH** - Other
 
 Transfers (`TRF`):
 
 - **PAS** - Purchase Asset (e.g., principal portion of mortgage)
-- **SAS** - Sell Asset
+- **SAS** - Sell Asset (only when the money lands in your bank account, for the amount that lands; selling and leaving the cash in a brokerage account isn't logged)
 - **CWD** - Cash Withdrawal (bank to physical cash; log anything bought with the cash as a normal `OUT` line)
 - **CDP** - Cash Deposit (physical cash back into the bank)
+- **SPD** - Settlement Paid (Chris pays ZZ back for shared expenses)
+- **SRC** - Settlement Received (ZZ pays Chris back for shared expenses)
 
-Transfers are not counted as income or spending. `overview` shows a total for each code, and Net Transfers is PAS - SAS + CWD - CDP: the money that left the bank.
+Transfers are not counted as income or spending. `overview` shows a total for PAS, SAS, CWD and CDP, and Net Transfers is PAS - SAS + CWD - CDP: the money that left the bank. SPD and SRC only change the `zz` balance, because the shared expenses they pay for were already counted as spending.
+
+Investment gains are not counted as income: a sale is logged in full as **SAS**, without splitting out the gain, and gains or dividends left in a brokerage account aren't logged at all. So `overview`'s Net is income minus spending, not a measure of investment performance.
 
 ## Compile to binary
 

@@ -47,9 +47,10 @@ sub validate_expense {
     my $category_idx = Froogle::Constants::FIELD_INDEX_CATEGORY();
     my $necessity_idx = Froogle::Constants::FIELD_INDEX_NECESSITY();
     my $owe_zz_idx = Froogle::Constants::FIELD_INDEX_OWE_ZZ();
-    my $settled_idx = Froogle::Constants::FIELD_INDEX_SETTLED();
 
-    return "Invalid number of fields" unless @fields >= 6 && @fields <= 8;
+    # Lines from before shared balances were kept as a running total had a SETTLED field
+    return "Too many fields: the SETTLED field is no longer used, remove it" if @fields == 8;
+    return "Invalid number of fields" unless @fields >= 6 && @fields <= 7;
     return "Invalid category code" unless exists Froogle::Constants::OUT_CATEGORY_CODES()->{$fields[$category_idx]};
 
     my $necessity = $fields[$necessity_idx];
@@ -65,17 +66,8 @@ sub validate_expense {
     my $half = Froogle::Constants::SPECIAL_VALUE_HALF();
     my $neg_half = Froogle::Constants::SPECIAL_VALUE_NEGATIVE_HALF();
 
-    if ($owe_field ne '' && $owe_field !~ /^-?\d+(\.\d+)?$/ && $owe_field ne $half && $owe_field ne $neg_half) {
-        return "Seventh field should be a number, '$half', '$neg_half' or empty";
-    }
-
-    return "Eighth field must not be empty if seventh field is present" if @fields < 8;
-
-    if ($owe_field eq '' && $fields[$settled_idx] ne '') {
-        return "Eighth field should be empty if seventh is empty";
-    }
-    elsif ($fields[$settled_idx] ne '' && $fields[$settled_idx] !~ /^[01]$/) {
-        return "Eighth field should be 0 or 1";
+    if ($owe_field !~ /^-?\d+(\.\d+)?$/ && $owe_field ne $half && $owe_field ne $neg_half) {
+        return "Seventh field should be a number, '$half' or '$neg_half'";
     }
 
     return undef;
