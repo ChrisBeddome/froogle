@@ -103,6 +103,7 @@ use constant OUT_CATEGORY_CODES => {
     'GFT' => 'Gifts',
     'CHR' => 'Charity',
     'FAM' => 'Family',
+    'IDT' => 'Idiot Tax',
     'SLF' => 'Self Improvement',
     'TOY' => 'Toys/Hobbies',
     'STU' => 'Studio',

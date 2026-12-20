@@ -70,6 +70,7 @@ Expenses (`OUT`):
 - **GFT** - Gifts
 - **CHR** - Charity (donations, fundraisers, sponsoring someone's run)
 - **FAM** - Family (spent on family other than gifts, e.g. travel to see family, funeral costs)
+- **IDT** - Idiot Tax (money lost to your own mistakes, e.g. replacing something you broke, tickets, late fees)
 - **SLF** - Self Improvement (education, gym)
 - **TOY** - Toys/Hobbies (headphones, frisbee etc; studio gear is **STU**)
 - **STU** - Studio (music and studio gear)
