@@ -149,3 +149,4 @@
 2024-11-08 ; TRF ; 5.00 ; SPD ; Paid ZZ back, part
 2024-11-08 ; IN ; 212.40 ; TAX ; 2023 tax reassessment, refund
 2024-11-10 ; OUT ; 25.00 ; CHR ; Food bank donation ; 2
+2024-11-11 ; OUT ; 18.50 ; DRG ; Six pack ; 1

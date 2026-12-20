@@ -58,6 +58,7 @@ Expenses (`OUT`):
 
 - **GRC** - Groceries
 - **DNG** - Dining
+- **DRG** - Drugs/Alcohol (beer, liquor, coffee, cigarettes)
 - **REC** - Recreation/Entertainment/Leisure
 - **HOS** - Housing (rent, utilities, insurance, interest portion of mortgage, property tax)
 - **SRV** - Services (phone, internet, etc.)

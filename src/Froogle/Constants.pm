@@ -91,6 +91,7 @@ use constant USER_NAME_SECONDARY => ($ENV{FROOGLE_USER_SECONDARY} // 'ZZ');
 use constant OUT_CATEGORY_CODES => {
     'GRC' => 'Groceries',
     'DNG' => 'Dining',
+    'DRG' => 'Drugs/Alcohol',
     'REC' => 'Recreation/Entertainment/Leisure',
     'HOS' => 'Housing',
     'SRV' => 'Services',
