@@ -100,6 +100,7 @@ use constant OUT_CATEGORY_CODES => {
     'PET' => 'Pets',
     'CLT' => 'Clothing',
     'HLT' => 'Health',
+    'SCR' => 'Self Care',
     'GFT' => 'Gifts',
     'CHR' => 'Charity',
     'FAM' => 'Family',

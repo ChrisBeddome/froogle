@@ -66,7 +66,8 @@ Expenses (`OUT`):
 - **TRP** - Transportation (gas, repair, insurance)
 - **PET** - Pets
 - **CLT** - Clothing
-- **HLT** - Health (includes medicine, self care)
+- **HLT** - Health (medicine, doctor, dentist, etc)
+- **SCR** - Self Care (haircuts, hair products, toiletries, grooming)
 - **GFT** - Gifts
 - **CHR** - Charity (donations, fundraisers, sponsoring someone's run)
 - **FAM** - Family (spent on family other than gifts, e.g. travel to see family, funeral costs)
