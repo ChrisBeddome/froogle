@@ -63,7 +63,7 @@ Expenses (`OUT`):
 - **HOS** - Housing (rent, utilities, insurance, interest portion of mortgage, property tax)
 - **SRV** - Services (phone, internet, etc.)
 - **HOM** - Home (home improvement, household supplies, decor)
-- **TRP** - Transportation (gas, repair, insurance)
+- **TRP** - Transportation (everyday getting around: gas, repair, insurance, parking, local transit)
 - **PET** - Pets
 - **CLT** - Clothing
 - **HLT** - Health (medicine, vitamins, doctor, dental care including toothpaste and floss)
@@ -76,6 +76,8 @@ Expenses (`OUT`):
 - **TOY** - Toys/Hobbies (headphones, frisbee etc; studio gear is **STU**)
 - **STU** - Studio (music and studio gear)
 - **OTH** - Other
+
+Travel for a vacation (flights, hotels, getting around while away) is **REC**, and travel to see family is **FAM**.
 
 Income (`IN`):
 
