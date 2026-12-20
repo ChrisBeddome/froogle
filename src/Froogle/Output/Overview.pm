@@ -18,18 +18,20 @@ sub print_report {
     say "";
     say "Total Income:                   " . Froogle::Output::Format::format_currency($report{income}, $width);
     say "";
+    say "Necessary spending:             " . Froogle::Output::Format::format_currency($report{necessary_spending}, $width);
+    say "Unnecessary spending:           " . Froogle::Output::Format::format_currency($report{unnecessary_spending}, $width);
+    say "Frivolous spending:             " . Froogle::Output::Format::format_currency($report{frivolous_spending}, $width);
+    say "Total Spending:                 " . Froogle::Output::Format::format_currency($report{total_spending}, $width);
+    say "";
+    say "Saved:                          " . Froogle::Output::Format::format_currency($report{saved}, $width);
+    say "";
     say "Purchase Assets:                " . Froogle::Output::Format::format_currency($report{purchase_assets}, $width);
     say "Sell Assets:                    " . Froogle::Output::Format::format_currency($report{sell_assets}, $width);
     say "Cash Withdrawals:               " . Froogle::Output::Format::format_currency($report{cash_withdrawals}, $width);
     say "Cash Deposits:                  " . Froogle::Output::Format::format_currency($report{cash_deposits}, $width);
     say "Net Transfers:                  " . Froogle::Output::Format::format_currency($report{net_transfers}, $width);
     say "";
-    say "Necessary spending:             " . Froogle::Output::Format::format_currency($report{necessary_spending}, $width);
-    say "Unnecessary spending:           " . Froogle::Output::Format::format_currency($report{unnecessary_spending}, $width);
-    say "Frivolous spending:             " . Froogle::Output::Format::format_currency($report{frivolous_spending}, $width);
-    say "Total Spending:                 " . Froogle::Output::Format::format_currency($report{total_spending}, $width);
-    say "";
-    say "Net                             " . Froogle::Output::Format::format_currency($report{net}, $width);
+    say "Unallocated:                    " . Froogle::Output::Format::format_currency($report{unallocated}, $width);
     say "";
 }
 

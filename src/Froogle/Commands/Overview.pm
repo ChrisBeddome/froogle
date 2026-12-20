@@ -75,6 +75,11 @@ sub run {
         $total_spending += $spending{$necessity};
     }
 
+    my $saved = $income - $total_spending;
+    # From the bank's side: what came back minus what went out (into assets or the
+    # emergency cash fund), so negative when more went out
+    my $net_transfers = ($sas_transfers + $cash_deposits) - ($pas_transfers + $cash_withdrawals);
+
     Froogle::Output::Overview::print_report(
         from => $options->{from},
         to => $options->{to},
@@ -83,13 +88,14 @@ sub run {
         sell_assets => $sas_transfers,
         cash_withdrawals => $cash_withdrawals,
         cash_deposits => $cash_deposits,
-        # Money that left the bank: into assets or out as cash
-        net_transfers => $pas_transfers - $sas_transfers + $cash_withdrawals - $cash_deposits,
+        net_transfers => $net_transfers,
         necessary_spending => $spending{Froogle::Constants::NECESSITY_NECESSARY()},
         unnecessary_spending => $spending{Froogle::Constants::NECESSITY_UNNECESSARY()},
         frivolous_spending => $spending{Froogle::Constants::NECESSITY_FRIVOLOUS()},
         total_spending => $total_spending,
-        net => $income - $total_spending,
+        saved => $saved,
+        # Savings still sitting in the bank rather than moved somewhere: aim for zero
+        unallocated => $saved + $net_transfers,
     );
 }
 

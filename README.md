@@ -41,7 +41,7 @@ One transaction per line, fields separated by `;` (spaces around the separators 
 - `2024-09-02 ; OUT ; 40.00 ; DNG ; Dinner ; 2 ; HALF`
 - `2024-09-01 ; IN ; 5000 ; SAL ; UWO income`
 - `2024-09-03 ; TRF ; 1200 ; PAS ; Mortgage principal`
-- `2024-09-04 ; TRF ; 2000 ; CWD ; Cash savings`
+- `2024-09-04 ; TRF ; 2000 ; CWD ; Emergency cash fund`
 - `2024-09-20 ; TRF ; 142.55 ; SPD ; Paid ZZ back`
 
 ## Shared expenses
@@ -80,14 +80,24 @@ Transfers (`TRF`):
 
 - **PAS** - Purchase Asset (e.g., principal portion of mortgage)
 - **SAS** - Sell Asset (only when the money lands in your bank account, for the amount that lands; selling and leaving the cash in a brokerage account isn't logged)
-- **CWD** - Cash Withdrawal (bank to physical cash; log anything bought with the cash as a normal `OUT` line)
-- **CDP** - Cash Deposit (physical cash back into the bank)
+- **CWD** - Cash Withdrawal (money put into the long-term emergency cash fund. Everyday cash withdrawals aren't logged: log what you buy with the cash as normal `OUT` lines)
+- **CDP** - Cash Deposit (money taken out of the emergency cash fund. To spend emergency cash, log a **CDP** for it, then the purchase as a normal `OUT` line)
 - **SPD** - Settlement Paid (Chris pays ZZ back for shared expenses)
 - **SRC** - Settlement Received (ZZ pays Chris back for shared expenses)
 
-Transfers are not counted as income or spending. `overview` shows a total for PAS, SAS, CWD and CDP, and Net Transfers is PAS - SAS + CWD - CDP: the money that left the bank. SPD and SRC only change the `zz` balance, because the shared expenses they pay for were already counted as spending.
+Transfers are not counted as income or spending. `overview` shows a total for PAS, SAS, CWD and CDP, and Net Transfers is SAS + CDP - PAS - CWD: what came back to the bank minus what went out of it, so it's negative when more went out. SPD and SRC aren't counted in `overview`: your share of a shared expense is counted as spending when you log the expense, and `zz` keeps track of who has paid back what.
 
-Investment gains are not counted as income: a sale is logged in full as **SAS**, without splitting out the gain, and gains or dividends left in a brokerage account aren't logged at all. So `overview`'s Net is income minus spending, not a measure of investment performance.
+Investment gains are not counted as income: a sale is logged in full as **SAS**, without splitting out the gain, and gains or dividends left in a brokerage account aren't logged at all. So `overview`'s Saved is income minus spending, not a measure of investment performance.
+
+## Overview
+
+`overview` shows, for the date range:
+
+- **Saved**: income minus spending. Transfers don't change it: moving money into an asset or the cash fund doesn't make you richer or poorer.
+- **Net Transfers**: where the savings went, from the bank's side (negative when more went out than came back).
+- **Unallocated**: Saved plus Net Transfers, the savings that haven't been put anywhere yet (into assets or the emergency cash fund). Aim to keep it near zero: positive means savings are piling up unassigned, negative means more was moved out than was saved.
+
+Unallocated describes the logical state of your money, not your bank balance. Shared expenses count only your share as spending and settlement payments (SPD, SRC) aren't counted, so money you and ZZ still owe each other doesn't affect it: if everything is in order but ZZ hasn't paid you back yet, Unallocated can still be zero.
 
 ## Compile to binary
 
