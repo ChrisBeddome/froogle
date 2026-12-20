@@ -39,6 +39,8 @@ sub run {
     my $income = 0;
     my $pas_transfers = 0;
     my $sas_transfers = 0;
+    my $cash_withdrawals = 0;
+    my $cash_deposits = 0;
 
     my @transactions = Froogle::Utils::Data::get_transactions(
         types => [applicable_transaction_types()],
@@ -54,6 +56,10 @@ sub run {
                 $pas_transfers += $transaction->{amount};
             } elsif ($transaction->{category} eq Froogle::Constants::CATEGORY_SELL_ASSET()) {
                 $sas_transfers += $transaction->{amount};
+            } elsif ($transaction->{category} eq Froogle::Constants::CATEGORY_CASH_WITHDRAWAL()) {
+                $cash_withdrawals += $transaction->{amount};
+            } elsif ($transaction->{category} eq Froogle::Constants::CATEGORY_CASH_DEPOSIT()) {
+                $cash_deposits += $transaction->{amount};
             }
         } else {
             $spending{$transaction->{necessity}} += $transaction->{amount};
@@ -73,7 +79,10 @@ sub run {
         income => $income,
         purchase_assets => $pas_transfers,
         sell_assets => $sas_transfers,
-        net_transfers => $pas_transfers - $sas_transfers,
+        cash_withdrawals => $cash_withdrawals,
+        cash_deposits => $cash_deposits,
+        # Money that left the bank: into assets or out as cash
+        net_transfers => $pas_transfers - $sas_transfers + $cash_withdrawals - $cash_deposits,
         necessary_spending => $spending{Froogle::Constants::NECESSITY_NECESSARY()},
         unnecessary_spending => $spending{Froogle::Constants::NECESSITY_UNNECESSARY()},
         frivolous_spending => $spending{Froogle::Constants::NECESSITY_FRIVOLOUS()},

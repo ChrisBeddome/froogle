@@ -53,8 +53,9 @@ sub run_general_validations {
         Froogle::UserErrorHandler::raise('INVALID_OPTION', "Necessity must be 1, 2, or 3");
     }
 
-    if (defined $options{category} && !exists Froogle::Constants::COMBINED_CATEGORY_CODES()->{$options{category}}) {
-        Froogle::UserErrorHandler::raise('INVALID_OPTION', "Invalid category code: $options{category}");
+    # Only list and details take a category, and they only show expenses
+    if (defined $options{category} && !exists Froogle::Constants::OUT_CATEGORY_CODES()->{$options{category}}) {
+        Froogle::UserErrorHandler::raise('INVALID_OPTION', "Invalid expense category code: $options{category}");
     }
 }
 

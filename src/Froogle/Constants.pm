@@ -60,6 +60,8 @@ use constant SPECIAL_VALUE_NEGATIVE_HALF => '-HALF';
 # Category Codes for Transfers
 use constant CATEGORY_PURCHASE_ASSET => 'PAS';
 use constant CATEGORY_SELL_ASSET => 'SAS';
+use constant CATEGORY_CASH_WITHDRAWAL => 'CWD';
+use constant CATEGORY_CASH_DEPOSIT => 'CDP';
 
 # Formatting Constants
 use constant CURRENCY_FORMAT_WIDTH => 10;
@@ -110,6 +112,8 @@ use constant IN_CATEGORY_CODES => {
 use constant TRF_CATEGORY_CODES => {
     'PAS' => 'Purchase Asset',
     'SAS' => 'Sell Asset',
+    'CWD' => 'Cash Withdrawal',
+    'CDP' => 'Cash Deposit',
 };
 
 use constant COMBINED_CATEGORY_CODES => {
@@ -144,6 +148,8 @@ our @EXPORT_OK = qw(
     SPECIAL_VALUE_NEGATIVE_HALF
     CATEGORY_PURCHASE_ASSET
     CATEGORY_SELL_ASSET
+    CATEGORY_CASH_WITHDRAWAL
+    CATEGORY_CASH_DEPOSIT
     CURRENCY_FORMAT_WIDTH
     CATEGORY_TEXT_WIDTH
     DESCRIPTION_TEXT_WIDTH
