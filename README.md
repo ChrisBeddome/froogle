@@ -7,7 +7,11 @@ set ENV variable `FROOGLE_DATA_FILE_PATH` to a text file that adheres to the bel
 
 optionally set `FROOGLE_USER_PRIMARY` and `FROOGLE_USER_SECONDARY` to the two names used for shared expenses (defaults: `Chris` and `ZZ`)
 
-run `froogle help` to view options
+run `froogle help` to view commands, options and category codes. `froogle` with no command runs `overview` for the current month
+
+### Running from source
+
+`perl src/run.pl` runs in development mode: it reads `test/data.txt`, ignores `FROOGLE_DATA_FILE_PATH`, and prints a stack trace with errors. Set `FROOGLE_ENV=production` to read `FROOGLE_DATA_FILE_PATH` instead. The bundled binary always runs in production mode.
 
 ## Data Format
 
@@ -74,8 +78,10 @@ Transfers (`TRF`):
 - **CWD** - Cash Withdrawal (bank to physical cash; log anything bought with the cash as a normal `OUT` line)
 - **CDP** - Cash Deposit (physical cash back into the bank)
 
+Transfers are not counted as income or spending. `overview` shows a total for each code, and Net Transfers is PAS - SAS + CWD - CDP: the money that left the bank.
+
 ## Compile to binary
 
-[PAR::Packer](https://metacpan.org/pod/pp) can be used to bundle the source files into a portable exectuable.
+[PAR::Packer](https://metacpan.org/pod/pp) can be used to bundle the source files into a portable executable.
 
-A wrapper script to simplify this process is found in `bin/bundle`.
+A wrapper script to simplify this process is found in `bin/bundle`. It writes the binary to `froogle` in the repo root, set to production mode.

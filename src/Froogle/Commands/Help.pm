@@ -29,6 +29,8 @@ sub run {
         income_categories => Froogle::Constants::IN_CATEGORY_CODES(),
         expense_categories => Froogle::Constants::OUT_CATEGORY_CODES(),
         transfer_categories => Froogle::Constants::TRF_CATEGORY_CODES(),
+        primary_user => Froogle::Constants::USER_NAME_PRIMARY(),
+        secondary_user => Froogle::Constants::USER_NAME_SECONDARY(),
     );
 }
 
