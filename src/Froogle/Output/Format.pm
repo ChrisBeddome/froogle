@@ -42,15 +42,10 @@ sub truncate_or_pad {
 sub format_percentage {
     my ($number) = @_;
 
+    # Right-aligned to the width of "100.00%", so negative transfer shares line up too
     my $formatted = sprintf("%.2f%%", $number);
-
-    if ($number < 10) {
-        $formatted = "  $formatted";
-    } elsif ($number < 100) {
-        $formatted = " $formatted";
-    }
-
-    return $formatted;
+    $formatted = '0.00%' if $formatted eq '-0.00%';
+    return sprintf("%7s", $formatted);
 }
 
 sub formatted_date_range {

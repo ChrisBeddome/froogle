@@ -19,7 +19,7 @@ sub applicable_options {
 }
 
 sub applicable_transaction_types {
-    return (Froogle::Constants::TRANSACTION_TYPE_INCOME(), Froogle::Constants::TRANSACTION_TYPE_EXPENSE());
+    return Froogle::Constants::TRANSACTION_TYPES();
 }
 
 sub defaults {
@@ -66,8 +66,37 @@ sub run {
         push(@rows, {
             name => $category_names->{$key},
             amount => $amount,
-            percentage_of_spending => $total_spending > 0 ? $amount / $total_spending * 100 : 0,
-            percentage_of_income => $total_income > 0 ? $amount / $total_income * 100 : 0,
+            percentage_of_spending => percentage($amount, $total_spending),
+            percentage_of_income => percentage($amount, $total_income),
+        });
+    }
+
+    my $total_row = {
+        name => "Total spending",
+        amount => $total_spending,
+        percentage_of_spending => percentage($total_spending, $total_spending),
+        percentage_of_income => percentage($total_spending, $total_income),
+    };
+
+    # Where the rest of the income went. Transfers aren't spending, so these only
+    # have a share of income. Unallocated is the same as overview's: what's left
+    # once spending and the net transfers are taken out
+    my %transfers = Froogle::Utils::Data::transfer_totals(@transactions);
+    my $net_to_assets = $transfers{Froogle::Constants::CATEGORY_PURCHASE_ASSET()} - $transfers{Froogle::Constants::CATEGORY_SELL_ASSET()};
+    my $net_to_cash_fund = $transfers{Froogle::Constants::CATEGORY_CASH_WITHDRAWAL()} - $transfers{Froogle::Constants::CATEGORY_CASH_DEPOSIT()};
+    my $unallocated = $total_income - $total_spending - $net_to_assets - $net_to_cash_fund;
+
+    my @transfer_rows = ();
+    foreach my $transfer (
+        ["Net to assets (PAS - SAS)", $net_to_assets],
+        ["Net to cash fund (CWD - CDP)", $net_to_cash_fund],
+        ["Unallocated", $unallocated],
+    ) {
+        my ($name, $amount) = @$transfer;
+        push(@transfer_rows, {
+            name => $name,
+            amount => $amount,
+            percentage_of_income => percentage($amount, $total_income),
         });
     }
 
@@ -75,7 +104,15 @@ sub run {
         from => $options->{from},
         to => $options->{to},
         rows => \@rows,
+        total_row => $total_row,
+        transfer_rows => \@transfer_rows,
     );
+}
+
+# The amount as a percentage of the total, or 0 when the total isn't positive
+sub percentage {
+    my ($amount, $total) = @_;
+    return $total > 0 ? $amount / $total * 100 : 0;
 }
 
 our @EXPORT_OK = qw(name run);
