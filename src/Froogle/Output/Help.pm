@@ -40,7 +40,7 @@ sub print_help {
     say "";
     say "   trend and search also take text to look for in DETAILS, ignoring case: whatever follows the command that isn't an option";
     say "";
-    say "Periods (--period works with every command that takes --from and --to, and can't be used with them): ";
+    say "Periods (--period works with every command that takes both --from and --to, so not zz, and can't be used with them): ";
     say "";
     say "   today, yesterday";
     say "   this_week, this_month, this_year:       from the start of it to today (weeks start on Monday)";
