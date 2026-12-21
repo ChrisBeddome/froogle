@@ -9,6 +9,17 @@ optionally set `FROOGLE_USER_PRIMARY` and `FROOGLE_USER_SECONDARY` to the two na
 
 run `froogle help` to view commands, options and category codes. `froogle` with no command runs `overview` for the current month
 
+### Commands
+
+- `overview`: income, spending, savings and transfers for a date range (the default command)
+- `list`: spending lines for a date range, one per line
+- `details`: the same lines with date, amount, category, description and necessity each on their own line
+- `cats`: spending per expense category, as a share of spending and of income
+- `zz`: what Chris and ZZ owe each other, see [Shared expenses](#shared-expenses)
+- `help`: commands, options, the data format and category codes
+
+`-f`/`--from` and `-t`/`--to` (YYYY-MM-DD) set the date range for `overview`, `list`, `details` and `cats`, from the start of the current month to today by default. `zz` takes `-f` only. `list` and `details` can also be filtered with `-n`/`--necessity` (1, 2 or 3) and `-c`/`--category` (an expense code).
+
 ### Running from source
 
 `perl src/run.pl` runs in development mode: it reads `test/data.txt`, ignores `FROOGLE_DATA_FILE_PATH`, and prints a stack trace with errors. Set `FROOGLE_ENV=production` to read `FROOGLE_DATA_FILE_PATH` instead. The bundled binary always runs in production mode.
@@ -111,8 +122,9 @@ Investment gains are not counted as income: a sale is logged in full as **SAS**,
 `overview` shows, for the date range:
 
 - **Income**, broken down by category, for categories with income in the range.
+- **Spending**: necessary, unnecessary and frivolous, and the total.
 - **Saved**: income minus spending. Transfers don't change it: moving money into an asset or the cash fund doesn't make you richer or poorer.
-- **Net Transfers**: where the savings went, from the bank's side (negative when more went out than came back).
+- **Transfers**: the totals for Purchase Assets, Sell Assets, Cash Withdrawals and Cash Deposits, and **Net Transfers**: where the savings went, from the bank's side (negative when more went out than came back).
 - **Unallocated**: Saved plus Net Transfers, the savings that haven't been put anywhere yet (into assets or the emergency cash fund). Aim to keep it near zero: positive means savings are piling up unassigned, negative means more was moved out than was saved.
 
 Unallocated describes the logical state of your money, not your bank balance. Shared expenses count only your share as spending and settlement payments (SPD, SRC) aren't counted, so money you and ZZ still owe each other doesn't affect it: if everything is in order but ZZ hasn't paid you back yet, Unallocated can still be zero.
