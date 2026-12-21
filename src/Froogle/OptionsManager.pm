@@ -9,6 +9,7 @@ use Exporter 'import';
 use Froogle::Constants ();
 use Froogle::CommandDispatcher ();
 use Froogle::UserErrorHandler ();
+use Froogle::Utils::Formatting ();
 use Froogle::Validators::OptionsValidator ();
 
 my $command;
@@ -63,6 +64,11 @@ sub parse_options {
     for my $key (keys %options) {
         delete $options{$key} unless defined $options{$key};
     }
+
+    # Whatever is left isn't an option: the text to look for (search and trend),
+    # several words joined with single spaces
+    my $text = Froogle::Utils::Formatting::trim(join(' ', @$args));
+    $options{text} = $text if $text ne '';
 
     return %options;
 }

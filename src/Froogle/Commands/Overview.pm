@@ -31,38 +31,15 @@ sub defaults {
 
 sub run {
     my ($class, $options) = @_;
-    my %spending = (
-        Froogle::Constants::NECESSITY_FRIVOLOUS() => 0,
-        Froogle::Constants::NECESSITY_UNNECESSARY() => 0,
-        Froogle::Constants::NECESSITY_NECESSARY() => 0
-    );
-    my $income = 0;
-    my %income_per_category;
-
     my @transactions = Froogle::Utils::Data::get_transactions(
         types => [applicable_transaction_types()],
         from => $options->{from},
         to => $options->{to},
     );
-
-    foreach my $transaction (@transactions) {
-        if ($transaction->{type} eq Froogle::Constants::TRANSACTION_TYPE_INCOME()) {
-            $income += $transaction->{amount};
-            $income_per_category{$transaction->{category}} += $transaction->{amount};
-        } elsif ($transaction->{type} eq Froogle::Constants::TRANSACTION_TYPE_TRANSFER()) {
-            # Added up below by transfer_totals
-            next;
-        } else {
-            $spending{$transaction->{necessity}} += $transaction->{amount};
-        }
-    }
-
-    # Added up in a fixed order: adding the amounts in hash order could round the
-    # total differently from run to run
-    my $total_spending = 0;
-    foreach my $necessity (sort keys %spending) {
-        $total_spending += $spending{$necessity};
-    }
+    my $summary = Froogle::Utils::Data::summarize_transactions(@transactions);
+    my %income_per_category = %{ $summary->{income_per_category} };
+    my %spending = %{ $summary->{spending} };
+    my %transfers = %{ $summary->{transfers} };
 
     # Only categories with income in the range, largest first; equal amounts are
     # ordered by name, so the output doesn't vary between runs
@@ -72,34 +49,23 @@ sub run {
             $income_per_category{$b} <=> $income_per_category{$a} || $income_names->{$a} cmp $income_names->{$b}
         } keys %income_per_category;
 
-    my %transfers = Froogle::Utils::Data::transfer_totals(@transactions);
-    my $pas_transfers = $transfers{Froogle::Constants::CATEGORY_PURCHASE_ASSET()};
-    my $sas_transfers = $transfers{Froogle::Constants::CATEGORY_SELL_ASSET()};
-    my $cash_withdrawals = $transfers{Froogle::Constants::CATEGORY_CASH_WITHDRAWAL()};
-    my $cash_deposits = $transfers{Froogle::Constants::CATEGORY_CASH_DEPOSIT()};
-
-    my $saved = $income - $total_spending;
-    # From the bank's side: what came back minus what went out (into assets or the
-    # emergency cash fund), so negative when more went out
-    my $net_transfers = ($sas_transfers + $cash_deposits) - ($pas_transfers + $cash_withdrawals);
-
     Froogle::Output::Overview::print_report(
         from => $options->{from},
         to => $options->{to},
-        income => $income,
+        income => $summary->{income},
         income_by_category => \@income_by_category,
-        purchase_assets => $pas_transfers,
-        sell_assets => $sas_transfers,
-        cash_withdrawals => $cash_withdrawals,
-        cash_deposits => $cash_deposits,
-        net_transfers => $net_transfers,
+        purchase_assets => $transfers{Froogle::Constants::CATEGORY_PURCHASE_ASSET()},
+        sell_assets => $transfers{Froogle::Constants::CATEGORY_SELL_ASSET()},
+        cash_withdrawals => $transfers{Froogle::Constants::CATEGORY_CASH_WITHDRAWAL()},
+        cash_deposits => $transfers{Froogle::Constants::CATEGORY_CASH_DEPOSIT()},
+        net_transfers => $summary->{net_transfers},
         necessary_spending => $spending{Froogle::Constants::NECESSITY_NECESSARY()},
         unnecessary_spending => $spending{Froogle::Constants::NECESSITY_UNNECESSARY()},
         frivolous_spending => $spending{Froogle::Constants::NECESSITY_FRIVOLOUS()},
-        total_spending => $total_spending,
-        saved => $saved,
+        total_spending => $summary->{total_spending},
+        saved => $summary->{saved},
         # Savings still sitting in the bank rather than moved somewhere: aim for zero
-        unallocated => $saved + $net_transfers,
+        unallocated => $summary->{unallocated},
     );
 }
 

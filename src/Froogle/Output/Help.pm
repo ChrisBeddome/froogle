@@ -20,16 +20,24 @@ sub print_help {
     say "   zz:        Displays the balance owed on shared transactions, with the lines since it was last zero (or from --from) and the balance after each";
     say "   cats:      Displays spending per category for the specified date range, as a share of spending and of income,";
     say "              then what went to assets and the cash fund, and what is unallocated, as a share of income";
+    say "   months:    Displays income, spending, saved, net transfers, unallocated and the savings rate for each month";
+    say "   trend:     Displays spending per month with a bar for each, for all spending or the lines picked by";
+    say "              --category, --necessity and the text";
+    say "   search:    Lists the spending lines whose details contain the text, with the count, total and averages";
     say "   help:      Displays this message";
     say "";
     say "Options: ";
     say "";
-    say "   -f, --from:      First day of the date range, YYYY-MM-DD (default: start of the current month; for zz, since the balance was last zero)";
+    say "   -f, --from:      First day of the date range, YYYY-MM-DD (default: start of the current month, see below for others)";
     say "   -t, --to:        Last day of the date range, YYYY-MM-DD (default: today)";
     say "   -n, --necessity: Filter transactions by necessity (1 = frivolous, 2 = unnecessary, 3 = necessary)";
     say "   -c, --category:  Filter transactions by expense category code";
     say "";
-    say "   --from and --to work with overview, list, details and cats, and --from with zz. --necessity and --category work with list and details";
+    say "   --from and --to work with overview, list, details, cats, months, trend and search, and --from with zz.";
+    say "   --necessity and --category work with list, details, trend and search";
+    say "   --from defaults: months and trend show the last 12 months, search everything up to --to, zz since the balance was last zero";
+    say "";
+    say "   trend and search also take text to look for in DETAILS, ignoring case: whatever follows the command that isn't an option";
     say "";
     say "Data file format: ";
     say "";
@@ -79,6 +87,15 @@ sub print_help {
     say "";
     say "   show shared expenses and payments since 1 October 2026, starting from what was owed then: ";
     say "       => froogle zz -f 2026-10-01";
+    say "";
+    say "   show income, spending and savings for each month of 2025: ";
+    say "       => froogle months -f 2025-01-01 -t 2025-12-31";
+    say "";
+    say "   show dining spending for each of the last 12 months: ";
+    say "       => froogle trend -c DNG";
+    say "";
+    say "   list every spending line mentioning coffee, with how much and how often: ";
+    say "       => froogle search coffee";
     say "";
 }
 

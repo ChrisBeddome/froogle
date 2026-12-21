@@ -53,12 +53,36 @@ sub formatted_date_range {
     return format_date($from) . " - " . format_date($to);
 }
 
+my @MONTH_NAMES = qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec);
+
 sub format_date {
     my $date = shift;
-    my @months = qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec);
-    return $months[substr($date, 5, 2) - 1] . " " . substr($date, 8, 2) . " " . substr($date, 0, 4);
+    return $MONTH_NAMES[substr($date, 5, 2) - 1] . " " . substr($date, 8, 2) . " " . substr($date, 0, 4);
 }
 
-our @EXPORT_OK = qw(format_currency who_owe_who_text truncate_or_pad format_percentage formatted_date_range);
+# A YYYY-MM month as e.g. "Dec 2026"
+sub format_month {
+    my $month = shift;
+    return $MONTH_NAMES[substr($month, 5, 2) - 1] . " " . substr($month, 0, 4);
+}
+
+# Describes the expense lines picked by a category code, necessity level and text,
+# any of which can be undef, e.g. 'Spending: Dining (DNG), Unnecessary, details containing "coffee"'
+sub spending_filter_description {
+    my %filters = @_;
+    my @parts = ();
+    if (defined $filters{category}) {
+        push(@parts, Froogle::Constants::OUT_CATEGORY_CODES()->{$filters{category}} . " ($filters{category})");
+    }
+    if (defined $filters{necessity}) {
+        push(@parts, Froogle::Constants::NECESSITY_CODES()->{$filters{necessity}});
+    }
+    if (defined $filters{text}) {
+        push(@parts, "details containing \"$filters{text}\"");
+    }
+    return "Spending: " . (@parts ? join(", ", @parts) : "all lines");
+}
+
+our @EXPORT_OK = qw(format_currency who_owe_who_text truncate_or_pad format_percentage formatted_date_range format_date format_month spending_filter_description);
 
 1;
