@@ -14,7 +14,7 @@ run `froogle help` to view commands, options and category codes. `froogle` with 
 - `overview`: income, spending, savings and transfers for a date range (the default command)
 - `list`: spending lines for a date range, one per line
 - `details`: the same lines with date, amount, category, description and necessity each on their own line
-- `cats`: spending per expense category, as a share of spending and of income
+- `cats`: spending per expense category, as a share of spending and of income, then the total and where the rest of the income went: net to assets (PAS - SAS), net to the emergency cash fund (CWD - CDP) and Unallocated (the same as `overview`'s), as a share of income
 - `zz`: what Chris and ZZ owe each other, see [Shared expenses](#shared-expenses)
 - `help`: commands, options, the data format and category codes
 

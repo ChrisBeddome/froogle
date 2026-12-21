@@ -18,7 +18,8 @@ sub print_help {
     say "   list:      Lists all spending transactions for the specified date range";
     say "   details:   Lists all spending transactions for the specified date range with additional details";
     say "   zz:        Displays the balance owed on shared transactions, with the lines since it was last zero (or from --from) and the balance after each";
-    say "   cats:      Displays spending per category for the specified date range, as a share of spending and of income";
+    say "   cats:      Displays spending per category for the specified date range, as a share of spending and of income,";
+    say "              then what went to assets and the cash fund, and what is unallocated, as a share of income";
     say "   help:      Displays this message";
     say "";
     say "Options: ";

@@ -158,6 +158,26 @@ sub line_empty {
 }
 
 
-our @EXPORT_OK = qw(split_line get_transactions shared_balance_change_in_cents to_cents total_income_for_transactions);
+# Totals for the transfers that move money between the bank and assets or the
+# emergency cash fund, keyed by category code (PAS, SAS, CWD, CDP). Settlement
+# payments (SPD, SRC) aren't included: they only change the zz balance, and the
+# shared expenses they pay for were already counted as spending
+sub transfer_totals {
+    my @transactions = @_;
+    my %totals = (
+        Froogle::Constants::CATEGORY_PURCHASE_ASSET() => 0,
+        Froogle::Constants::CATEGORY_SELL_ASSET() => 0,
+        Froogle::Constants::CATEGORY_CASH_WITHDRAWAL() => 0,
+        Froogle::Constants::CATEGORY_CASH_DEPOSIT() => 0,
+    );
+    foreach my $transaction (@transactions) {
+        next unless $transaction->{type} eq Froogle::Constants::TRANSACTION_TYPE_TRANSFER();
+        next unless exists $totals{$transaction->{category}};
+        $totals{$transaction->{category}} += $transaction->{amount};
+    }
+    return %totals;
+}
+
+our @EXPORT_OK = qw(split_line get_transactions shared_balance_change_in_cents to_cents total_income_for_transactions transfer_totals);
 
 1;

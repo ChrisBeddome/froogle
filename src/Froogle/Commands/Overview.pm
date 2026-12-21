@@ -38,10 +38,6 @@ sub run {
     );
     my $income = 0;
     my %income_per_category;
-    my $pas_transfers = 0;
-    my $sas_transfers = 0;
-    my $cash_withdrawals = 0;
-    my $cash_deposits = 0;
 
     my @transactions = Froogle::Utils::Data::get_transactions(
         types => [applicable_transaction_types()],
@@ -54,17 +50,8 @@ sub run {
             $income += $transaction->{amount};
             $income_per_category{$transaction->{category}} += $transaction->{amount};
         } elsif ($transaction->{type} eq Froogle::Constants::TRANSACTION_TYPE_TRANSFER()) {
-            if ($transaction->{category} eq Froogle::Constants::CATEGORY_PURCHASE_ASSET()) {
-                $pas_transfers += $transaction->{amount};
-            } elsif ($transaction->{category} eq Froogle::Constants::CATEGORY_SELL_ASSET()) {
-                $sas_transfers += $transaction->{amount};
-            } elsif ($transaction->{category} eq Froogle::Constants::CATEGORY_CASH_WITHDRAWAL()) {
-                $cash_withdrawals += $transaction->{amount};
-            } elsif ($transaction->{category} eq Froogle::Constants::CATEGORY_CASH_DEPOSIT()) {
-                $cash_deposits += $transaction->{amount};
-            }
-            # Settlement payments (SPD, SRC) only change the zz balance: the shared
-            # expenses they pay for were already counted as spending
+            # Added up below by transfer_totals
+            next;
         } else {
             $spending{$transaction->{necessity}} += $transaction->{amount};
         }
@@ -84,6 +71,12 @@ sub run {
         sort {
             $income_per_category{$b} <=> $income_per_category{$a} || $income_names->{$a} cmp $income_names->{$b}
         } keys %income_per_category;
+
+    my %transfers = Froogle::Utils::Data::transfer_totals(@transactions);
+    my $pas_transfers = $transfers{Froogle::Constants::CATEGORY_PURCHASE_ASSET()};
+    my $sas_transfers = $transfers{Froogle::Constants::CATEGORY_SELL_ASSET()};
+    my $cash_withdrawals = $transfers{Froogle::Constants::CATEGORY_CASH_WITHDRAWAL()};
+    my $cash_deposits = $transfers{Froogle::Constants::CATEGORY_CASH_DEPOSIT()};
 
     my $saved = $income - $total_spending;
     # From the bank's side: what came back minus what went out (into assets or the
