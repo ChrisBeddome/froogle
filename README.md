@@ -50,7 +50,7 @@ One transaction per line, fields separated by `;` (spaces around the separators 
 
 What Chris and ZZ owe each other is a running balance, like a credit card statement. Every **OWE ZZ** amount adds to it, and paying back is its own `TRF` line: **SPD** when Chris pays ZZ, **SRC** when ZZ pays Chris. A payment doesn't have to cover the whole balance.
 
-`zz` shows the balance and the lines since it was last zero. Because the balance is worked out from every line, editing or deleting an old shared expense changes it, even if it was paid back long ago. For a refund that's what you want: if ZZ is refunded for a dinner Chris already paid ZZ back for, deleting the line leaves ZZ owing Chris.
+`zz` shows the balance and the lines since it was last zero, each with the balance after it. `zz -f YYYY-MM-DD` shows the lines from that date instead, including payments; if something was owed just before that date, the first line is an INITIAL BALANCE showing what. Because the balance is worked out from every line, editing or deleting an old shared expense changes it, even if it was paid back long ago. For a refund that's what you want: if ZZ is refunded for a dinner Chris already paid ZZ back for, deleting the line leaves ZZ owing Chris.
 
 ## Categories
 
