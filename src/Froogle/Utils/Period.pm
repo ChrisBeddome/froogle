@@ -25,8 +25,10 @@ foreach my $index (0 .. $#MONTH_NAMES) {
 #   today, yesterday
 #   this_week, this_month, this_year: from the start of it to today (weeks start on Monday)
 #   last_week, last_month, last_year: the whole one before this one
-#   last_N_days, last_N_weeks, last_N_months, last_N_years: the N up to and including
-#     today, e.g. last_7_days is today and the 6 days before it
+#   last_N_days, last_N_weeks: the N up to and including today, e.g. last_7_days is
+#     today and the 6 days before it
+#   last_N_months, last_N_years: N whole calendar months (12N for years) up to today,
+#     this one included, e.g. last_3_months on Dec 20 is Oct 1 to Dec 20
 #   a month: feb or february (this year's), feb2025, feb_2025 or feb-2025
 #   a year: 2025
 #   all_time: from the first line in the data to the last line or today, whichever is later
@@ -70,9 +72,11 @@ sub period_to_range {
         } elsif ($unit eq 'week') {
             $start = Froogle::Utils::Date::add_days($today, -(7 * $count - 1));
         } else {
-            # The day after the same date N months or years ago
+            # Whole calendar months, this one included, as the months and trend
+            # commands count them: a window that started mid-month would give
+            # them one month too many, both partial
             my $months = $unit eq 'month' ? $count : 12 * $count;
-            $start = Froogle::Utils::Date::add_days(Froogle::Utils::Date::add_months($today, -$months), 1);
+            $start = Froogle::Utils::Date::add_months(substr($today, 0, 8) . '01', -($months - 1));
         }
         return ($start, $today);
     }

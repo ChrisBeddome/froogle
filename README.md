@@ -28,7 +28,8 @@ Instead of `-f` and `-t`, `-p`/`--period` takes a named range, e.g. `froogle cat
 - `today`, `yesterday`
 - `this_week`, `this_month`, `this_year`: from the start of it to today. Weeks start on Monday.
 - `last_week`, `last_month`, `last_year`: the whole week, month or year before this one.
-- `last_N_days`, `last_N_weeks`, `last_N_months`, `last_N_years`: the N up to and including today, e.g. `last_7_days` is today and the 6 days before it, and `last_3_months` on Dec 20 starts on Sep 21.
+- `last_N_days`, `last_N_weeks`: the N up to and including today, e.g. `last_7_days` is today and the 6 days before it.
+- `last_N_months`, `last_N_years`: N whole calendar months (12N for years) up to today, this one included, the way `months` and `trend` count "the last 12 months". E.g. `last_3_months` on Dec 20 is Oct 1 to Dec 20, so `months -p last_3_months` shows exactly 3 rows.
 - `feb` or `february`: that whole month this year. `feb2025` (or `feb_2025`, `feb-2025`): that month in 2025.
 - `2025`: that whole year.
 - `all_time`: from the first line in the data file to today, or to the last line if it's later.

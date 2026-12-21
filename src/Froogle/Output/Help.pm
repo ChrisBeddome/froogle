@@ -45,8 +45,9 @@ sub print_help {
     say "   today, yesterday";
     say "   this_week, this_month, this_year:       from the start of it to today (weeks start on Monday)";
     say "   last_week, last_month, last_year:       the whole one before this one";
-    say "   last_N_days, last_N_weeks,";
-    say "   last_N_months, last_N_years:            the N up to and including today, e.g. last_7_days is today and the 6 days before";
+    say "   last_N_days, last_N_weeks:              the N up to and including today, e.g. last_7_days is today and the 6 days before";
+    say "   last_N_months, last_N_years:            N calendar months (12N for years) to today, this one included, e.g. last_3_months";
+    say "                                           in December is October 1 to today";
     say "   feb or february, feb2025:               a whole month, this year's unless a year is given (feb_2025 and feb-2025 work too)";
     say "   2025:                                   a whole year";
     say "   all_time:                               from the first line in the data file to today (or the last line, if later)";
