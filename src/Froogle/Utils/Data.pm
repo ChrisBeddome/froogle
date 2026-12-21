@@ -189,6 +189,17 @@ sub transfer_totals {
     return %totals;
 }
 
+# The first and last dates in the data file, or an empty list when it has no lines
+sub transaction_date_range {
+    my ($first, $last);
+    foreach my $transaction (get_transactions()) {
+        my $date = $transaction->{date};
+        $first = $date if !defined $first || Froogle::Utils::Date::compare_dates($date, $first) < 0;
+        $last = $date if !defined $last || Froogle::Utils::Date::compare_dates($date, $last) > 0;
+    }
+    return defined $first ? ($first, $last) : ();
+}
+
 # Income, spending, savings and transfers for the transactions given, as overview
 # shows them. Returns a hash reference with:
 #   income, income_per_category (code => amount, only codes with income lines)
@@ -242,6 +253,6 @@ sub summarize_transactions {
     };
 }
 
-our @EXPORT_OK = qw(split_line get_transactions details_contain shared_balance_change_in_cents to_cents total_income_for_transactions transfer_totals summarize_transactions);
+our @EXPORT_OK = qw(split_line get_transactions details_contain shared_balance_change_in_cents to_cents total_income_for_transactions transfer_totals transaction_date_range summarize_transactions);
 
 1;
