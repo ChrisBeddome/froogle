@@ -19,7 +19,7 @@ sub split_line {
 
 # Returns the transactions matching every criterion given. Criteria (all optional):
 # types => [transaction types], from => date, to => date (both inclusive),
-# necessity => level, category => code
+# necessity => level, category => code, text => text the details contain (ignoring case)
 sub get_transactions {
     my %criteria = @_;
     my $data_file_path = Froogle::Constants::DATA_FILE_PATH();
@@ -104,10 +104,21 @@ sub filter_transactions {
         if (defined $criteria{category}) {
             next unless $transaction->{category} eq $criteria{category};
         }
+        if (defined $criteria{text}) {
+            next unless details_contain($transaction, $criteria{text});
+        }
         push(@filtered_transactions, $transaction);
     }
 
     return @filtered_transactions;
+}
+
+# Whether the transaction's details contain the text, ignoring case. The text is
+# matched as it is, not as a pattern. A line without details never matches
+sub details_contain {
+    my ($transaction, $text) = @_;
+    return 0 unless defined $transaction->{desc};
+    return index(lc($transaction->{desc}), lc($text)) >= 0 ? 1 : 0;
 }
 
 # How much a transaction changes the shared balance, in cents: positive when it adds
@@ -178,6 +189,59 @@ sub transfer_totals {
     return %totals;
 }
 
-our @EXPORT_OK = qw(split_line get_transactions shared_balance_change_in_cents to_cents total_income_for_transactions transfer_totals);
+# Income, spending, savings and transfers for the transactions given, as overview
+# shows them. Returns a hash reference with:
+#   income, income_per_category (code => amount, only codes with income lines)
+#   spending (necessity level => amount, every level), total_spending
+#   transfers (as transfer_totals returns them)
+#   saved: income minus spending
+#   net_transfers: from the bank's side, what came back from assets and the cash
+#     fund minus what went out to them, so negative when more went out
+#   unallocated: saved plus net_transfers, the savings not moved anywhere yet
+sub summarize_transactions {
+    my @transactions = @_;
+    my %spending = (
+        Froogle::Constants::NECESSITY_FRIVOLOUS() => 0,
+        Froogle::Constants::NECESSITY_UNNECESSARY() => 0,
+        Froogle::Constants::NECESSITY_NECESSARY() => 0
+    );
+    my $income = 0;
+    my %income_per_category;
+
+    foreach my $transaction (@transactions) {
+        if ($transaction->{type} eq Froogle::Constants::TRANSACTION_TYPE_INCOME()) {
+            $income += $transaction->{amount};
+            $income_per_category{$transaction->{category}} += $transaction->{amount};
+        } elsif ($transaction->{type} eq Froogle::Constants::TRANSACTION_TYPE_EXPENSE()) {
+            $spending{$transaction->{necessity}} += $transaction->{amount};
+        }
+        # Transfers are added up below by transfer_totals
+    }
+
+    # Added up in a fixed order: adding the amounts in hash order could round the
+    # total differently from run to run
+    my $total_spending = 0;
+    foreach my $necessity (sort keys %spending) {
+        $total_spending += $spending{$necessity};
+    }
+
+    my %transfers = transfer_totals(@transactions);
+    my $saved = $income - $total_spending;
+    my $net_transfers = ($transfers{Froogle::Constants::CATEGORY_SELL_ASSET()} + $transfers{Froogle::Constants::CATEGORY_CASH_DEPOSIT()})
+        - ($transfers{Froogle::Constants::CATEGORY_PURCHASE_ASSET()} + $transfers{Froogle::Constants::CATEGORY_CASH_WITHDRAWAL()});
+
+    return {
+        income => $income,
+        income_per_category => \%income_per_category,
+        spending => \%spending,
+        total_spending => $total_spending,
+        transfers => \%transfers,
+        saved => $saved,
+        net_transfers => $net_transfers,
+        unallocated => $saved + $net_transfers,
+    };
+}
+
+our @EXPORT_OK = qw(split_line get_transactions details_contain shared_balance_change_in_cents to_cents total_income_for_transactions transfer_totals summarize_transactions);
 
 1;

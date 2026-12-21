@@ -16,9 +16,14 @@ run `froogle help` to view commands, options and category codes. `froogle` with 
 - `details`: the same lines with date, amount, category, description and necessity each on their own line
 - `cats`: spending per expense category, as a share of spending and of income, then the total and where the rest of the income went: net to assets (PAS - SAS), net to the emergency cash fund (CWD - CDP) and Unallocated (the same as `overview`'s), as a share of income
 - `zz`: what Chris and ZZ owe each other, see [Shared expenses](#shared-expenses)
+- `months`: one row per month with income, spending, Saved, Net Transfers, Unallocated and the savings rate, then a total for the range, see [Analytics](#analytics)
+- `trend`: spending per month, with a text bar for each, for all spending or the lines picked by a category, necessity or text
+- `search`: the spending lines whose details contain some text, with the count, total, average and how much and how often per month
 - `help`: commands, options, the data format and category codes
 
-`-f`/`--from` and `-t`/`--to` (YYYY-MM-DD) set the date range for `overview`, `list`, `details` and `cats`, from the start of the current month to today by default. `zz` takes `-f` only. `list` and `details` can also be filtered with `-n`/`--necessity` (1, 2 or 3) and `-c`/`--category` (an expense code).
+`-f`/`--from` and `-t`/`--to` (YYYY-MM-DD) set the date range for `overview`, `list`, `details`, `cats`, `months`, `trend` and `search`, ending today by default. It starts at the start of the current month by default, except that `months` and `trend` show the last 12 months (this one included) and `search` looks at everything up to `--to`. `zz` takes `-f` only. `list`, `details`, `trend` and `search` can also be filtered with `-n`/`--necessity` (1, 2 or 3) and `-c`/`--category` (an expense code).
+
+`trend` and `search` take text to look for in DETAILS: whatever follows the command that isn't an option, e.g. `froogle search tim hortons -f 2026-01-01`.
 
 ### Running from source
 
@@ -128,6 +133,14 @@ Investment gains are not counted as income: a sale is logged in full as **SAS**,
 - **Unallocated**: Saved plus Net Transfers, the savings that haven't been put anywhere yet (into assets or the emergency cash fund). Aim to keep it near zero: positive means savings are piling up unassigned, negative means more was moved out than was saved.
 
 Unallocated describes the logical state of your money, not your bank balance. Shared expenses count only your share as spending and settlement payments (SPD, SRC) aren't counted, so money you and ZZ still owe each other doesn't affect it: if everything is in order but ZZ hasn't paid you back yet, Unallocated can still be zero.
+
+## Analytics
+
+- **`months`** works each month out the same way as `overview`, so a row matches `overview` for that month and the total matches `overview` for the whole range. Every month in the range gets a row, including months without any lines. The savings rate (Saved %) is Saved as a share of income, shown as `-` for a month without income. The first and last months only count the days inside the range.
+- **`trend`** shows the number of lines and the amount for each month, with a bar scaled so the biggest month fills it, then the total and the average per month. With no filters it shows all spending; `-c`, `-n` and text narrow it down, e.g. `froogle trend -n 1` for frivolous spending or `froogle trend coffee`.
+- **`search`** looks for the text anywhere in DETAILS, ignoring case and taking the text as it is (not as a pattern). Lines without details never match. It lists the matches, then the number of lines, the total, the average per line, how much and how many per month, and the first and last dates. The monthly figures are averaged over every month from `--from` (or the first match, when there's no `--from`) to `--to`, so a habit you've stopped gets less frequent the longer ago it ended.
+
+`trend` and `search` only look at expense (OUT) lines. `months`, like `overview`, also uses income and transfers.
 
 ## Compile to binary
 

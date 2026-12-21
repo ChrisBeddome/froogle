@@ -18,11 +18,14 @@ sub run_validations {
 
     for my $option ( grep { $_ ne 'command' } sort keys %options ) {
         if (defined $options{$option} && !grep { $_ eq $option } @applicable_options) {
+            # Text is whatever was given that isn't an option, not an option itself
+            if ($option eq 'text') {
+                Froogle::UserErrorHandler::raise('INVALID_OPTION', "Unexpected argument for '${command}' command: $options{text}");
+            }
             Froogle::UserErrorHandler::raise('INVALID_OPTION', "Option '$option' not applicable to '${command}' command");
         }
     }
 
-    #current unused by any package
     my $command_specific_validations = $command_package->can('validate_options');
 
     if ($command_specific_validations) {
@@ -53,7 +56,7 @@ sub run_general_validations {
         Froogle::UserErrorHandler::raise('INVALID_OPTION', "Necessity must be 1, 2, or 3");
     }
 
-    # Only list and details take a category, and they only show expenses
+    # Only list, details, trend and search take a category, and they only look at expenses
     if (defined $options{category} && !exists Froogle::Constants::OUT_CATEGORY_CODES()->{$options{category}}) {
         Froogle::UserErrorHandler::raise('INVALID_OPTION', "Invalid expense category code: $options{category}");
     }
