@@ -32,12 +32,24 @@ sub print_help {
     say "   -t, --to:        Last day of the date range, YYYY-MM-DD (default: today)";
     say "   -n, --necessity: Filter transactions by necessity (1 = frivolous, 2 = unnecessary, 3 = necessary)";
     say "   -c, --category:  Filter transactions by expense category code";
+    say "   -p, --period:    A named date range instead of --from and --to, e.g. this_month, last_30_days, feb2025 (see below)";
     say "";
     say "   --from and --to work with overview, list, details, cats, months, trend and search, and --from with zz.";
     say "   --necessity and --category work with list, details, trend and search";
     say "   --from defaults: months and trend show the last 12 months, search everything up to --to, zz since the balance was last zero";
     say "";
     say "   trend and search also take text to look for in DETAILS, ignoring case: whatever follows the command that isn't an option";
+    say "";
+    say "Periods (--period works with every command that takes --from and --to, and can't be used with them): ";
+    say "";
+    say "   today, yesterday";
+    say "   this_week, this_month, this_year:       from the start of it to today (weeks start on Monday)";
+    say "   last_week, last_month, last_year:       the whole one before this one";
+    say "   last_N_days, last_N_weeks,";
+    say "   last_N_months, last_N_years:            the N up to and including today, e.g. last_7_days is today and the 6 days before";
+    say "   feb or february, feb2025:               a whole month, this year's unless a year is given (feb_2025 and feb-2025 work too)";
+    say "   2025:                                   a whole year";
+    say "   all_time:                               from the first line in the data file to today (or the last line, if later)";
     say "";
     say "Data file format: ";
     say "";
@@ -96,6 +108,9 @@ sub print_help {
     say "";
     say "   list every spending line mentioning coffee, with how much and how often: ";
     say "       => froogle search coffee";
+    say "";
+    say "   show spending per category for last month: ";
+    say "       => froogle cats -p last_month";
     say "";
 }
 

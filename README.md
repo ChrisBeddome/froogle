@@ -23,6 +23,16 @@ run `froogle help` to view commands, options and category codes. `froogle` with 
 
 `-f`/`--from` and `-t`/`--to` (YYYY-MM-DD) set the date range for `overview`, `list`, `details`, `cats`, `months`, `trend` and `search`, ending today by default. It starts at the start of the current month by default, except that `months` and `trend` show the last 12 months (this one included) and `search` looks at everything up to `--to`. `zz` takes `-f` only. `list`, `details`, `trend` and `search` can also be filtered with `-n`/`--necessity` (1, 2 or 3) and `-c`/`--category` (an expense code).
 
+Instead of `-f` and `-t`, `-p`/`--period` takes a named range, e.g. `froogle cats -p last_month` or `froogle months -p 2025`. It works with every command that takes both `--from` and `--to` (so not `zz`), and can't be combined with them. Periods (any case):
+
+- `today`, `yesterday`
+- `this_week`, `this_month`, `this_year`: from the start of it to today. Weeks start on Monday.
+- `last_week`, `last_month`, `last_year`: the whole week, month or year before this one.
+- `last_N_days`, `last_N_weeks`, `last_N_months`, `last_N_years`: the N up to and including today, e.g. `last_7_days` is today and the 6 days before it, and `last_3_months` on Dec 20 starts on Sep 21.
+- `feb` or `february`: that whole month this year. `feb2025` (or `feb_2025`, `feb-2025`): that month in 2025.
+- `2025`: that whole year.
+- `all_time`: from the first line in the data file to today, or to the last line if it's later.
+
 `trend` and `search` take text to look for in DETAILS: whatever follows the command that isn't an option, e.g. `froogle search tim hortons -f 2026-01-01`.
 
 ### Running from source
